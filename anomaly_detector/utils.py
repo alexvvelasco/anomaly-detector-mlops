@@ -109,8 +109,8 @@ def regression(X,y):
 
 
 
-def regression(X, y, pipeline_preprocessor):
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+def regression(X_train, X_test, y_train, y_test, pipeline_preprocessor):
 
     models = [LinearRegression(), Lasso(), Ridge(), XGBRegressor(), SVR(), GradientBoostingRegressor()]
     model_names = ['LinearRegression', 'Lasso', 'Ridge', 'XGBRegressor', 'SVR', 'GradientBoostingRegressor']
@@ -137,4 +137,5 @@ def regression(X, y, pipeline_preprocessor):
     print(comparing_models)
 
     return comparing_models, all_predictions
+    
     
