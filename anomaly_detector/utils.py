@@ -5,6 +5,11 @@ from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.compose import ColumnTransformer, make_column_transformer, make_column_selector
 from imblearn.over_sampling import SMOTE
+from sklearn.linear_model import LinearRegression, Lasso, Ridge
+from sklearn.svm import SVR
+from sklearn.ensemble import GradientBoostingRegressor
+from xgboost import XGBRegressor
+from sklearn.model_selection import train_test_split
 
 def import_data(path):
     """
@@ -81,5 +86,55 @@ def preprocess_classification(X, y):
     return classification_pipeline
 
 
+def regression(X,y):
+    models = [LinearRegression(), Lasso(), Ridge(), XGBRegressor(), SVR(), GradientBoostingRegressor()]
+    model_names = ['LinearRegression', 'Lasso', 'Ridge', 'XGBRegressor', 'SVR','GradientBoostingRegressor']
+    def anomaly_regression_models(regression_model):
+        piped_regressor = make_pipeline(pipeline_preprocessor, regression_model)
+        return piped_regressor
+    different_test_scores = []
+    all_predictions = {}
 
+    for model_name, model in zip(model_names, models):
+    
+        pipe_regression = anomaly_regression_models(model)
+        pipe_regression.fit(X_train, y_train)
+        different_test_scores.append(pipe_regression.score(X_test, y_test))
+    
+        y_pred = pipe_regression.predict(X_test)
+        all_predictions[model_name] = y_pred
+        comparing_models = pd.DataFrame(list(zip(model_names, different_test_scores)),
+                                                columns =['model_name', 'R-squared metric'])
+        print(comparing_models)
+
+
+
+def regression(X, y, pipeline_preprocessor):
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+    models = [LinearRegression(), Lasso(), Ridge(), XGBRegressor(), SVR(), GradientBoostingRegressor()]
+    model_names = ['LinearRegression', 'Lasso', 'Ridge', 'XGBRegressor', 'SVR', 'GradientBoostingRegressor']
+
+    different_test_scores = []
+    all_predictions = {}
+
+    def anomaly_regression_models(regression_model):
+        piped_regressor = make_pipeline(pipeline_preprocessor, regression_model)
+        return piped_regressor
+
+    for model_name, model in zip(model_names, models):
+        pipe_regression = anomaly_regression_models(model)
+        pipe_regression.fit(X_train, y_train)
+
+        score = pipe_regression.score(X_test, y_test)
+        different_test_scores.append(score)
+
+        y_pred = pipe_regression.predict(X_test)
+        all_predictions[model_name] = y_pred
+
+    comparing_models = pd.DataFrame(list(zip(model_names, different_test_scores)),
+                                    columns=['model_name', 'R-squared metric'])
+    print(comparing_models)
+
+    return comparing_models, all_predictions
     
