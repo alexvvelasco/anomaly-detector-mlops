@@ -2,9 +2,11 @@ import pandas as pd
 import numpy as np
 from sklearn.preprocessing import OneHotEncoder, StandardScaler, MinMaxScaler
 from sklearn.compose import ColumnTransformer
-from sklearn.pipeline import Pipeline, make_pipeline
+#from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.compose import ColumnTransformer, make_column_transformer, make_column_selector
 from imblearn.over_sampling import SMOTE
+from imblearn.pipeline import Pipeline
+
 
 def import_data(path):
     """
@@ -57,28 +59,46 @@ def preprocess_regression(X, y):
 
 
 
-def preprocess_classification(X, y):
+def preprocess_classification():
     features_min_max = ['Temperature_C', 'Vibration_mms', 'Sound_dB', 'Oil_Level_pct', 'Coolant_Level_pct', 'Power_Consumption_kW', 'Heat_Index' ]
     features_standard = ['Installation_Year', 'Operational_Hours', 'Last_Maintenance_Days_Ago', 'Maintenance_History_Count', 'Failure_History_Count']
     scalers = ColumnTransformer([
                     ("min_max", MinMaxScaler(), features_min_max),
                     ('standard', StandardScaler(), features_standard)
 ])
-    num_transformer = make_pipeline(
-    scalers
+    num_transformer = Pipeline([
+    ("scalers" ,scalers)]
 )
-    cat_transformer = make_pipeline(
-    OneHotEncoder()
+    cat_transformer = Pipeline([
+    ("encoder",OneHotEncoder())]
 )
     preprocessor = ColumnTransformer([
                         ('num_transformer', num_transformer, make_column_selector(dtype_include='number')),
                         ('cat_transformer', cat_transformer, make_column_selector(dtype_include='object'))
                     ])
-    classification_pipeline = Pipeline([
-    ("preprocessor", preprocessor),
-    ("balancing",SMOTE())])
 
-    return classification_pipeline
+    return preprocessor
+
+def anomaly_classification_models(classification_model):
+    preprocessor = preprocess_classification()
+    
+    pipeline = Pipeline(steps=[
+    ("preprocessor", preprocessor),
+    ("balancing", SMOTE(random_state=42)),
+    ("model", classification_model)
+])
+
+    return pipeline
+
+
+def predict_classification_models(classification_model, X_train, X_test, y_train):
+     pipe_classification = anomaly_classification_models(classification_model)
+     pipe_classification.fit(X_train, y_train)
+     y_pred = pipe_classification.predict(X_test)
+     return y_pred, pipe_classification
+     
+
+
 
 
 
