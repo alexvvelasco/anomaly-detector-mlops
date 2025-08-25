@@ -79,16 +79,12 @@ def preprocess_classification():
 
     return preprocessor
 
-def anomaly_classification_models(classification_model):
-    preprocessor = preprocess_classification()
-    
-    pipeline = Pipeline(steps=[
-    ("preprocessor", preprocessor),
-    ("balancing", SMOTE(random_state=42)),
-    ("model", classification_model)
-])
-
-    return pipeline
+def anomaly_classification_models(classification_model, use_smote=True):
+    steps = [('preprocessor', preprocess_classification())]
+    if use_smote:
+        steps.append(('smote', SMOTE(random_state=42)))
+    steps.append(('model', classification_model)) 
+    return Pipeline(steps=steps)
 
 
 def predict_classification_models(classification_model, X_train, X_test, y_train):
