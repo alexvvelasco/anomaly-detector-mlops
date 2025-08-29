@@ -136,3 +136,16 @@ def predict_regression_model(X_train, X_test, y_train, y_test, pipeline_preproce
     y_pred = pipe_regression.predict(X_test)
 
     return y_pred
+
+def drop_possible_datetime_columns(df):
+    datetime_cols = []
+    for col in df.columns:
+        if df[col].dtype == object:
+            try:
+                pd.to_datetime(df[col])
+                datetime_cols.append(col)
+            except (ValueError, TypeError):
+                continue
+        if datetime_cols:
+            df = df.drop(columns=datetime_cols)
+        return df
