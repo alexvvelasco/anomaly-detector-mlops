@@ -275,6 +275,8 @@ elif menu == "Try your own data":
     if st.session_state.step >= 1:
         st.write("Dataset Preview:")
         st.dataframe(st.session_state.uploaded_df.head())
+        st.write("DataFrame shape:")
+        st.write(st.session_state.uploaded_df.shape)
         st.warning("Our model does not support datetime columns. They will be removed if present.")
         if st.button("Remove datetime columns") and st.session_state.step == 1:
             st.session_state.uploaded_df = drop_possible_datetime_columns(st.session_state.uploaded_df)
@@ -312,14 +314,14 @@ elif menu == "Try your own data":
                         colsample_bytree=0.8,
                         reg_lambda=1,
                         reg_alpha=0,
-                        scale_pos_weight=15,
+                        scale_pos_weight=100,
                         random_state=42,
-                        eval_metric='logloss'
+                        eval_metric='aucpr'
                     ),
                     df = st.session_state.uploaded_df
                 )
 
-                param_grid = {'model__learning_rate': [0.01, 0.03], 'model__n_estimators': [200]}
+                param_grid = {'model__learning_rate': [0.03, 0.04, 0.05], 'model__n_estimators': [325, 350, 375]}
 
                 grid = GridSearchCV(pipe, param_grid=param_grid, scoring='recall', cv=3, n_jobs=-1, verbose=1)
 
