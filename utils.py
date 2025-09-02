@@ -6,6 +6,10 @@ from sklearn.pipeline import make_pipeline
 from sklearn.compose import ColumnTransformer, make_column_selector
 from imblearn.over_sampling import SMOTE
 from imblearn.pipeline import Pipeline
+import base64
+import streamlit as st
+from PIL import Image
+import io
 
 
 def import_data(path):
@@ -149,3 +153,25 @@ def drop_possible_datetime_columns(df):
         if datetime_cols:
             df = df.drop(columns=datetime_cols)
         return df
+
+
+def add_bg_from_local(image_file):
+    with open(image_file, "rb") as img_file:
+        encoded_img = base64.b64encode(img_file.read()).decode()
+
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background-image: url("data:image/png;base64,{encoded_img}");
+            background-size: cover;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+def image_to_base64(img_path):
+    img = Image.open(img_path)
+    buffer = io.BytesIO()
+    img.save(buffer, format="PNG")
+    return base64.b64encode(buffer.getvalue()).decode()

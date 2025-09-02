@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
-from utils import preprocess_classification, cleaning_data, anomaly_classification_models, drop_possible_datetime_columns
+from utils import preprocess_classification, cleaning_data, anomaly_classification_models, drop_possible_datetime_columns, add_bg_from_local, image_to_base64
 from utils_any_file import anomaly_classification_models_any_file
 from sklearn.ensemble import RandomForestClassifier
 import pickle
@@ -12,14 +12,50 @@ from sklearn.metrics import r2_score, mean_squared_error, confusion_matrix, clas
 from sklearn.model_selection import train_test_split, cross_val_score, GridSearchCV
 from xgboost import XGBClassifier, XGBRegressor
 import shap
+import base64
 
 # Set page config
 st.set_page_config(
-    page_title="Anomaly detector project",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    page_icon="maintAIningicon.png",
+    layout="centered"
 )
+add_bg_from_local("/Users/alexvelasco/Desktop/backgroundimg.png")
+st.markdown(
+    """
+    <style>
+    /* Import futuristic font from Google Fonts */
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap');
 
+    <style>
+    /* Apply futuristic font only to content */
+    .stApp, h1, h2, h3, h4, h5, h6, p, label, .stMarkdown {
+        font-family: 'Orbitron', sans-serif !important;
+        font-weight: bold !important;
+    }
+
+    /* Exclude sidebar toggle & built-in UI from font override */
+    .css-1d391kg { font-family: initial !important; }  /* sidebar arrow */
+    .css-1avcm0n { font-family: initial !important; }  /* hamburger menu */
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+st.markdown(
+    """
+    <style>
+    /* Apply futuristic font only to content */
+    .stApp, h1, h2, h3, h4, h5, h6, p, label, .stMarkdown {
+        font-family: 'Orbitron', sans-serif !important;
+        font-weight: bold !important;
+    }
+
+    /* Exclude sidebar toggle & built-in UI from font override */
+    .css-1d391kg { font-family: initial !important; }  /* sidebar arrow */
+    .css-1avcm0n { font-family: initial !important; }  /* hamburger menu */
+    </style>
+    """,
+    unsafe_allow_html=True
+)
 
 loaded_model = pickle.load(open('save_best_model.sav', 'rb'))
 loaded_reg_model = pickle.load(open('save_best_regression_model.sav', 'rb'))
@@ -28,6 +64,30 @@ st.sidebar.header("Control Panel")
 menu = st.sidebar.radio("Select Page", ["Data Visualization", "Get Predictions", "Try your own data"])
 
 if menu == "Data Visualization":
+    logo_base64 = image_to_base64("maintAIningicon.png")
+
+
+
+# Centered image with smaller width
+    st.markdown(
+        f"""
+        <div style="
+            background-color: white;
+            border: 2px solid black;
+            padding: 10px;
+            width: 330px;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: center;
+            border-radius: 5px;
+        ">
+            <h3 style='margin-bottom: 1px;'>MaintAIning 4.0</h3>
+            <img src='data:image/png;base64,{logo_base64}' width='200'>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
     st.markdown(
         """
         <style>
@@ -47,8 +107,8 @@ if menu == "Data Visualization":
         """,
         unsafe_allow_html=True
     )
-    st.markdown('<h1 class="stHeader">Data Visualization</h1>', unsafe_allow_html=True)
     #File upload
+    st.subheader("Data Visualization")
     uploaded_file = st.file_uploader("Upload your CSV file", type=["csv"])
     if uploaded_file:
         data = pd.read_csv(uploaded_file)
@@ -146,13 +206,14 @@ if menu == "Data Visualization":
 elif menu == "Get Predictions":
     st.header("Machine Predictions")
 
-    # Let the user choose task type
+
     task_type = st.radio(
         "Select Task",
-        ("Classification: Failure Within 7 Days", "Regression: Remaining Useful Life Days")
+        ("Classification: Failure Within 7 Days",
+         "Regression: Remaining Useful Life Days")
     )
     if task_type.startswith("Classification"):
-        st.subheader("Failure Within 7 Days Prediction")
+
 
 # User input
         slider_temp = st.sidebar.slider('Temperature_C', 3.0, 122.0, 1.0)
@@ -178,33 +239,94 @@ elif menu == "Get Predictions":
         'Failure_History_Count': [6],
 
         })
+        st.write("")
+        st.write("")
+        st.write("")
 
-        tree_image_path = "/Users/alexvelasco/Desktop/visualtree.png"
+        st.markdown("""
+        #### Choose How to Provide Machine Data:
+        - Use the sliders in the sidebar to set the current sensor values manually.
+        - Or upload a CSV file with one or more new observations for batch prediction.
+        """)
+
+        # CSV Upload Section
+        uploaded_new_file = st.file_uploader("Upload a CSV with new observations", type=["csv"], key="predict_upload")
+
+        if uploaded_new_file:
+            df_new = pd.read_csv(uploaded_new_file)
+            df_new = drop_possible_datetime_columns(df_new)
+            st.session_state.df_new = df_new
+            st.write("Uploaded Data Preview:")
+            st.dataframe(df_new.head())
+        if "show_tree" not in st.session_state:
+            st.session_state.show_tree = False
         if "prediction_done" not in st.session_state:
             st.session_state.prediction_done = False
-        if st.button("Predict"):
 
-            if slider_temp > 115 or slider_temp < 5:
-                st.error("⚠️ Critical Temperature! Machine might fail immediately.")
-            elif slider_vibr > 29:
-                st.error("⚠️ High Vibration! Machine might fail immediately.")
-            elif slider_sound > 110:
-                st.error("🚨 High Sound! Machine might fail immediately.")
-            else:
+        if st.button("Predict Classification"):
+            if uploaded_new_file:
 
-                prediction = loaded_model.predict(df_one)[0]
-                if prediction:
+                predictions = loaded_model.predict(st.session_state.df_new)
+                st.write("Predictions for Uploaded Data:")
+                if predictions[0] == 1:
                     st.error("⚠️ Your machine will fail in the next 7 days.")
                 else:
                     st.success("✅ Your machine does not need maintenance yet.")
+
+            else:
+                # Safety checks
+                if slider_temp > 115 or slider_temp < 5:
+                    st.error("⚠️ Critical Temperature! Machine might fail immediately.")
+                elif slider_vibr > 29:
+                    st.error("⚠️ High Vibration! Machine might fail immediately.")
+                elif slider_sound > 110:
+                    st.error("🚨 High Sound! Machine might fail immediately.")
+                else:
+                    prediction = loaded_model.predict(df_one)[0]
+                    if prediction:
+                        st.error("⚠️ Your machine will fail in the next 7 days.")
+                    else:
+                        st.success("✅ Your machine does not need maintenance yet.")
+            if "show_tree" not in st.session_state:
+                st.session_state.show_tree = False
+
             st.session_state.prediction_done = True
 
+        tree_image_path = "/Users/alexvelasco/Desktop/visualtree.png"
+        st.write("")
+        st.write("")
+        st.write("")
+        st.write("")
+        st.write("")
+        st.write("")
+        st.write("")
         if st.session_state.prediction_done:
             st.subheader("How the model made the prediction?")
-            if st.button("Click to see"):
+
+            if st.button("Click to see tree explanation"):
+                st.session_state.show_tree = True
+
+            if st.session_state.show_tree:
                 st.write("The model used a XGBoost Classifier trained on historical sensor data to predict machine failures. It considers various factors such as temperature, vibration, operational hours, and sound levels to assess the likelihood of failure within the next 7 days.")
-                tree_image = Image.open(tree_image_path)
-                st.image(tree_image, caption="XGBoost Decision Tree", use_container_width=True)
+
+                with open(tree_image_path, "rb") as f:
+                    data = f.read()
+                b64 = base64.b64encode(data).decode()
+                st.markdown(
+    f"""
+    <div style="
+        position: relative;
+        left: 0;
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+        text-align: center;
+    ">
+        <img src="data:image/png;base64,{b64}" style="width:90%; height:auto;">
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
 
     elif task_type.startswith("Regression"):
         st.subheader("Remaining Useful Life Days Prediction")
@@ -451,10 +573,10 @@ elif menu == "Try your own data":
                             min_len = min(len(feature_names), len(shap_values_1d))
                             feature_names = feature_names[:min_len]
                             shap_values_1d = shap_values_1d[:min_len]
-
+                            clean_feature_names = [name.split('_', 5)[-1] for name in feature_names]
                             # Build DataFrame
                             shap_df = pd.DataFrame({
-                                'feature': feature_names,
+                                'feature': clean_feature_names,
                                 'shap_value': shap_values_1d
                             }).sort_values(by='shap_value', key=np.abs, ascending=False)
 
