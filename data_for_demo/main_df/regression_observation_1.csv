@@ -1,0 +1,2 @@
+Machine_ID,Machine_Type,Installation_Year,Operational_Hours,Temperature_C,Vibration_mms,Sound_dB,Oil_Level_pct,Coolant_Level_pct,Power_Consumption_kW,Last_Maintenance_Days_Ago,Maintenance_History_Count,Failure_History_Count,Heat_Index
+MC_000276,Boiler,1987,78062,67.94,15.39,69.1,88.08,100.0,63.52,200,3,0,503.09
