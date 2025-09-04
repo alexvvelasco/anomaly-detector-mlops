@@ -20,10 +20,11 @@ import plotly.express as px
 # Set page config
 st.set_page_config(
     page_icon="maintAIningicon.png",
-    layout="centered",
+    layout="centered"
 
 )
 #add_bg_from_local('/Users/alexvelasco/Desktop/honeycomb.jpg')
+
 st.markdown(
     """
     <style>
@@ -86,6 +87,15 @@ st.markdown(
         """,
         unsafe_allow_html=True
     )
+st.markdown("""
+            <h1 style='text-align: center;'>🏭 MaintAIn 4.0</h1>
+            """,
+            unsafe_allow_html=True
+            )
+st.write("")
+st.write("")
+st.write("")
+
 def load_demo_data(n_samples=1000):
     """Generate realistic demo data for the anomaly detection system"""
     df = pd.read_csv('raw_data/factory_machine_anomaly_no_observations.csv')
@@ -811,7 +821,7 @@ elif menu == "📁 Try Your Own Data":
                     else:
                         predictions = st.session_state.best_pipe_reg.predict(st.session_state.df_new_reg)
                         for i, pred in enumerate(predictions):
-                            st.success(f"Observation {i+1}: Estimated Remaining Useful Life: {pred:.1f} days")
+                            st.success(f"Estimated Remaining Useful Life: {pred:.1f} days")
 
 elif menu == "🔍 About Us":
 
