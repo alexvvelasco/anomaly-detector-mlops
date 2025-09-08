@@ -20,7 +20,8 @@ import plotly.express as px
 # Set page config
 st.set_page_config(
     page_icon="maintAIningicon.png",
-    layout="centered"
+    layout="centered",
+    initial_sidebar_state="collapsed"
 
 )
 #add_bg_from_local('/Users/alexvelasco/Desktop/honeycomb.jpg')
@@ -87,11 +88,56 @@ st.markdown(
         """,
         unsafe_allow_html=True
     )
-st.markdown("""
-            <h1 style='text-align: center;'>🏭 MaintAIn 4.0</h1>
-            """,
-            unsafe_allow_html=True
-            )
+#st.markdown("""
+            #<h1 style='text-align: center;'>🏭 MaintAIn 4.0</h1>
+            #""",
+            #unsafe_allow_html=True
+            #)
+
+import base64
+import streamlit as st
+
+video_path = "maintAIn.mp4"
+with open(video_path, "rb") as f:
+    video_bytes = f.read()
+
+video_b64 = base64.b64encode(video_bytes).decode()
+
+st.markdown(f"""
+<style>
+    /* Hide horizontal scrollbar */
+    .stApp {{
+    padding-top: 0px;  /* default is usually ~2rem */
+    overflow-x: hidden;
+}}
+    .stApp {{
+        overflow-x: hidden;
+    }}
+    .stApp {{
+        overflow-y: hidden;
+    }}
+    /* Center video and make responsive */
+    .title-video-container {{
+        display: flex;
+        justify-content: center;
+        overflow: hidden;  /* hides any overflow */
+        margin: 20px;
+    }}
+    .title-video-container video {{
+        max-width: 100%;
+        height: auto;
+        border: none;
+        outline: none;
+        display: block;
+    }}
+</style>
+
+<div class="title-video-container">
+    <video autoplay loop muted playsinline>
+        <source src="data:video/mp4;base64,{video_b64}" type="video/mp4">
+    </video>
+</div>
+""", unsafe_allow_html=True)
 st.write("")
 st.write("")
 st.write("")
@@ -105,7 +151,7 @@ def load_demo_data(n_samples=1000):
 loaded_model = pickle.load(open('save_best_model.sav', 'rb'))
 loaded_reg_model = pickle.load(open('save_best_regression_model.sav', 'rb'))
 
-st.sidebar.header("Control Panel")
+#st.sidebar.header("Control Panel")
 menu = st.sidebar.radio("Select Page", ["📊 Data Visualization", "🔮 Get Predictions", "📁 Try Your Own Data", "🔍 About Us"])
 
 if 'demo_data' not in st.session_state:
@@ -251,6 +297,7 @@ if menu == "📊 Data Visualization":
         df = cleaning_data(data)
         st.subheader("Cleaned Data")
         st.dataframe(df.head())
+        st.write("Number of Features: 16")
         #st.write(df.columns)
         st.divider()
 
